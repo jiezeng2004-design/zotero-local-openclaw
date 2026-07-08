@@ -1,0 +1,6 @@
+interface:
+  display_name: "Zotero Local"
+  short_description: "Search and export from local Zotero"
+  default_prompt: "Use $zotero-local to search my local Zotero library and export verified citations."
+policy:
+  allow_implicit_invocation: true

@@ -3,7 +3,7 @@
 > Read-only OpenClaw skill for connecting to a local Zotero desktop library through Zotero Local API.
 
 
-这是一个给 OpenClaw 使用的本地 Zotero 文献助手 skill。它通过 Zotero Local API 读取本机 Zotero 文献库，默认地址：
+这是一个给 OpenClaw、Codex 及其他支持 OpenAI skill 规范的智能体使用的本地 Zotero 文献助手 skill。它通过 Zotero Local API 读取本机 Zotero 文献库，默认地址：
 
 ```text
 http://127.0.0.1:23119/api/users/0/...
@@ -44,7 +44,31 @@ bash publish-to-github.sh https://github.com/你的用户名/zotero-local-opencl
 git@github.com:你的用户名/zotero-local-openclaw.git
 ```
 
-## 安装到 OpenClaw
+## 安装到所有本机智能体
+
+### Linux/macOS 一键安装
+
+```bash
+bash install-unix.sh
+```
+
+默认会安装到：
+
+- `~/.openclaw/skills/zotero-local`
+- `${CODEX_HOME:-~/.codex}/skills/zotero-local`
+
+### Windows PowerShell 一键安装
+
+```powershell
+.\install-windows.ps1
+```
+
+默认会安装到：
+
+- `$env:USERPROFILE\.openclaw\skills\zotero-local`
+- `${env:CODEX_HOME 或 $env:USERPROFILE\.codex}\skills\zotero-local`
+
+## 手动安装到 OpenClaw
 
 ### Windows PowerShell
 
@@ -73,6 +97,10 @@ cp -R zotero-local-openclaw/* ~/.openclaw/skills/zotero-local/
 openclaw skills check
 openclaw skills info zotero-local
 ```
+
+## Codex / OpenAI skill 元数据
+
+本仓库包含 `agents/openai.yaml`，允许支持该元数据的智能体在技能列表中展示并隐式调用该 skill。
 
 ## Zotero 设置
 

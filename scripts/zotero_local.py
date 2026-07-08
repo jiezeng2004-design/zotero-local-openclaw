@@ -23,7 +23,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 DEFAULT_BASE = os.environ.get("ZOTERO_LOCAL_BASE", "http://127.0.0.1:23119/api").rstrip("/")
-DEFAULT_LIBRARY_ID = os.environ.get("ZOTERO_LOCAL_LIBRARY_ID", "0")
+DEFAULT_LIBRARY_TYPE = os.environ.get("ZOTERO_LOCAL_LIBRARY_TYPE", "user").strip().lower()
+DEFAULT_LIBRARY_ID = os.environ.get("ZOTERO_LOCAL_LIBRARY_ID", "0").strip()
 USER_AGENT = "openclaw-zotero-local/0.1 (+https://www.zotero.org/)"
 
 
@@ -104,7 +105,14 @@ def api_json(path: str, params: Optional[Dict[str, Any]] = None) -> Any:
 
 def lib_path(path: str) -> str:
     path = path.lstrip("/")
+    if DEFAULT_LIBRARY_TYPE in {"group", "groups"}:
+        return f"/groups/{DEFAULT_LIBRARY_ID}/{path}"
     return f"/users/{DEFAULT_LIBRARY_ID}/{path}"
+
+
+def library_label() -> str:
+    prefix = "groups" if DEFAULT_LIBRARY_TYPE in {"group", "groups"} else "users"
+    return f"/{prefix}/{DEFAULT_LIBRARY_ID}/..."
 
 
 def creators_to_text(creators: Iterable[Dict[str, Any]], limit: int = 5) -> str:
@@ -188,7 +196,7 @@ def is_top_level_regular(obj: Dict[str, Any]) -> bool:
 
 def command_doctor(args: argparse.Namespace) -> None:
     print(f"Zotero Local API base: {DEFAULT_BASE}")
-    print(f"Library path: /users/{DEFAULT_LIBRARY_ID}/...")
+    print(f"Library path: {library_label()}")
     data = api_json(lib_path("items"), {"limit": 3, "sort": "dateModified", "direction": "desc", "format": "json", "include": "data"})
     print("连接成功：Zotero Local API 可访问。")
     if isinstance(data, list):
