@@ -1,7 +1,7 @@
 ---
 name: zotero-local
 description: Connect to the user's local Zotero desktop library through Zotero Local API at 127.0.0.1:23119 for literature search, citation checking, PDF attachment discovery, and BibTeX export without Zotero Web API keys.
-metadata: {"openclaw":{"emoji":"📚","requires":{"bins":["python"]}}}
+metadata: {"openclaw":{"emoji":"📚","requires":{"bins":["python"]}},"codex":{"requires":{"bins":["python3|python"]}}}
 ---
 
 # Zotero Local 文献助手
@@ -26,13 +26,14 @@ metadata: {"openclaw":{"emoji":"📚","requires":{"bins":["python"]}}}
 3. 在 Zotero 中开启本地通信：
    - Windows/Linux/macOS：Zotero 设置 → 高级 → API
    - 勾选 `Allow other applications on this computer to communicate with Zotero`
-4. 本机需要能执行 `python` 命令。
+4. 本机需要能执行 `python` 或 `python3` 命令（以下示例使用 `python`，如环境只有 Python 3 可改用 `python3`）。
 5. 默认本地 API 地址：`http://127.0.0.1:23119/api`
 
 如果用户使用了不同地址，可设置环境变量：
 
 ```bash
 ZOTERO_LOCAL_BASE=http://127.0.0.1:23119/api
+ZOTERO_LOCAL_LIBRARY_TYPE=user
 ZOTERO_LOCAL_LIBRARY_ID=0
 ```
 
@@ -47,7 +48,14 @@ ZOTERO_LOCAL_LIBRARY_ID=0
 
 ## 常用命令
 
-所有命令都通过随 skill 附带的 Python 脚本执行。OpenClaw 调用时请使用 `{baseDir}` 指向当前 skill 根目录。
+所有命令都通过随 skill 附带的 Python 脚本执行。OpenClaw 调用时请使用 `{baseDir}` 指向当前 skill 根目录；Codex/其他智能体可使用 skill 安装目录或仓库根目录作为脚本路径。
+
+如果要访问 Zotero 群组库，设置：
+
+```bash
+ZOTERO_LOCAL_LIBRARY_TYPE=group
+ZOTERO_LOCAL_LIBRARY_ID=123456
+```
 
 ### 1. 连接诊断
 
@@ -193,10 +201,10 @@ netstat -ano | findstr 23119
 如果出现 403：
 
 - 不要使用 Zotero Web API key。
-- 本地 API 通常使用 `/api/users/0/...`。
+- 本地个人库 API 通常使用 `/api/users/0/...`；群组库使用 `/api/groups/<groupID>/...`。
 - 让用户确认不是在浏览器里直接访问受限制接口，而是通过 curl/python/OpenClaw 请求。
 
 如果出现 404：
 
-- 检查路径是否包含库路径：`/api/users/0/items`。
+- 检查路径是否包含库路径：`/api/users/0/items` 或 `/api/groups/<groupID>/items`。
 - 不要使用 `/api/items` 或 `/api/user/0/items`。
